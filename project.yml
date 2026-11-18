@@ -15,6 +15,10 @@ options:
 settings:
   global:
     SWIFT_VERSION: "5.9"
+    # 关键：源码用 Swift 5.9 + completion handler 老并发模型编写。
+    # Xcode 16 默认按 Swift 6 严格并发检查，会把 MainActor/Sendable 违规当 error。
+    # 设为 minimal 让这些降级为 warning，避免逐条冒编译错误。
+    SWIFT_STRICT_CONCURRENCY: minimal
     TARGETED_DEVICE_FAMILY: "1,2"       # iPhone + iPad
     CODE_SIGN_STYLE: Manual
     DEVELOPMENT_TEAM: "${TEAM_ID}"

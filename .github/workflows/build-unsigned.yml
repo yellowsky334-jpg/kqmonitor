@@ -11,6 +11,8 @@ name: 编译未签名 IPA（零成本，供自签安装）
 #
 # 触发：手动点 Run workflow。
 # 目录自适应：无论你把 kq_ios 整个文件夹传上 GitHub，还是只传里面的内容，都能编译。
+# 失败自诊断：归档失败时把完整 xcodebuild 日志写回仓库的 build-error.log，
+#             这样无需进网页也能通过 git 读到全部报错。
 
 on:
   workflow_dispatch:
@@ -19,6 +21,9 @@ env:
   SCHEME: KQMonitor
   BUNDLE_ID: com.byd.kqmonitor
   MARKETING_VERSION: "1.0.0"
+
+permissions:
+  contents: write   # 失败时把 build-error.log 提交回仓库
 
 jobs:
   build-unsigned:
@@ -63,13 +68,18 @@ jobs:
           s = s.replace('CODE_SIGN_IDENTITY = "iPhone Developer";', 'CODE_SIGN_IDENTITY = "";')
           s = re.sub(r'PROVISIONING_PROFILE_SPECIFIER = [^;]*;', 'PROVISIONING_PROFILE_SPECIFIER = "";', s)
           s = re.sub(r'DEVELOPMENT_TEAM = [^;]*;', 'DEVELOPMENT_TEAM = "";', s)
+          # 强制关闭 Swift 严格并发检查：源码是 Swift 5.9 老并发模型，
+          # Xcode 16 默认按 Swift 6 严格检查会把 MainActor/Sendable 当 error。
+          if 'SWIFT_STRICT_CONCURRENCY' not in s:
+              s = s.replace('CODE_SIGN_STYLE = Manual;', 'CODE_SIGN_STYLE = Manual;\n\t\t\t\tSWIFT_STRICT_CONCURRENCY = minimal;')
           open(p, "w", encoding="utf-8").write(s)
-          print("已禁用工程签名设置")
+          print("已禁用签名 + 关闭严格并发检查")
           PY
 
-      - name: 归档为未签名 App
+      - name: 归档为未签名 App（日志存文件）
+        id: archive
         run: |
-          set -e
+          set +e
           cd "$PROJ"
           xcodebuild archive \
             -project KQMonitor.xcodeproj \
@@ -79,11 +89,42 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
+            SWIFT_STRICT_CONCURRENCY=minimal \
             PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
             MARKETING_VERSION="$MARKETING_VERSION" \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            > build-archive.log 2>&1
+          RC=$?
+          echo "ARCHIVE_RC=$RC" >> "$GITHUB_ENV"
+          # 把完整日志拷到仓库根，供失败步骤提交
+          cp "$PROJ/build-archive.log" "$GITHUB_WORKSPACE/build-error.log"
+          echo "===== xcodebuild 输出尾部 ====="
+          tail -40 "$PROJ/build-archive.log"
+          exit $RC
+
+      - name: 失败时把完整日志写回仓库（便于离线读取）
+        if: failure() && steps.archive.outcome == 'failure'
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          {
+            echo "# 编译失败日志"
+            echo ""
+            echo "运行编号：${{ github.run_number }}"
+            echo "提交：$GITHUB_SHA"
+            echo "时间：$(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+            echo ""
+            echo '```text'
+            cat build-error.log
+            echo '```'
+          } > BUILD_ERROR.md
+          git config user.name "CI Bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add -f BUILD_ERROR.md
+          git commit -m "chore: 记录编译失败日志（run ${{ github.run_number }}）" || echo "无改动可提交"
+          git push origin HEAD:${{ github.ref_name }} || echo "日志回写失败（不影响主流程）"
 
       - name: 打包成 IPA（未签名）
+        if: success()
         run: |
           set -e
           cd "$PROJ"
@@ -104,6 +145,7 @@ jobs:
           echo "7 天到期后重新签名即可（数据保留）。全程 0 元。" >> $GITHUB_STEP_SUMMARY
 
       - name: 归档构建产物
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: KQMonitor-unsigned
