@@ -56,8 +56,8 @@ class BYDService {
 
     /// 与 Python `AES.new(key, CBC, iv).encrypt(pad(data,16))` 完全等价。
     private func crypt(_ op: CCOperation, data: Data) throws -> Data {
-        let keyBytes = Array(keyString.utf8)      // 16
-        let ivBytes = Array(ivString.utf8)        // 16
+        let keyBytes = Array(Self.keyString.utf8) // 16（静态常量在实例方法中需 Self. 前缀）
+        let ivBytes = Array(Self.ivString.utf8)   // 16
         guard keyBytes.count == kCCKeySizeAES128, ivBytes.count == kCCBlockSizeAES128 else {
             throw BYDError.encrypt("KEY/IV 长度不是 16 字节")
         }

@@ -2,4 +2,4 @@
 # 修改并 push 此文件会触发 编译未签名 IPA 工作流。
 # 由助手远程触发，无需手动进入网页点 Run workflow。
 triggered_by: assistant
-run_reason: fix-static-key-access-in-selftest
+run_reason: fix-static-key-access-in-crypt
