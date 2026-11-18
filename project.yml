@@ -1,0 +1,45 @@
+# XcodeGen 工程定义：一条命令把散装 Swift 源码生成标准 .xcodeproj
+# 用法（Mac 或云端）：
+#   brew install xcodegen
+#   xcodegen generate -s project.yml
+name: KQMonitor
+
+options:
+  bundleIdPrefix: com.byd.kqmonitor
+  deploymentTarget:
+    iOS: "17.0"        # ContentUnavailableView 需 iOS 17+
+  createIntermediateGroups: true
+  sortOptions:
+    files: true
+
+settings:
+  global:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"       # iPhone + iPad
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: "${TEAM_ID}"
+    PRODUCT_BUNDLE_IDENTIFIER: "${BUNDLE_ID}"
+    CODE_SIGN_IDENTITY: "iPhone Developer"
+    PROVISIONING_PROFILE_SPECIFIER: "${PROFILE_NAME}"
+    OTHER_CODE_SIGN_FLAGS: "--keychain build.keychain-db"
+
+targets:
+  KQMonitor:
+    type: application
+    platform: iOS
+    sources:
+      - path: KQMonitorApp
+        excludes:
+          - "Info.plist"
+    info:
+      path: KQMonitorApp/Info.plist
+      properties:
+        CFBundleDisplayName: 打卡监控
+        CFBundleIdentifier: "${BUNDLE_ID}"
+        CFBundleVersion: "${BUILD_NUMBER}"
+        CFBundleShortVersionString: "${MARKETING_VERSION}"
+        UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        NSCalendarsUsageDescription: 用于按工作日与节假日调度打卡提醒
+        UNUserNotificationCenterUsageDescription: 用于到点发送打卡提醒
