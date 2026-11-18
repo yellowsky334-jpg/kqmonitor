@@ -114,7 +114,7 @@ struct BotConfigView: View {
             return
         }
         // 先把当前编辑值保存到本机，再测试最新配置
-        var payload: [String: Any] = ["bot": [
+        let payload: [String: Any] = ["bot": [
             "enabled": bot.enabled,
             "platform": bot.platform,
             "webhook": bot.webhook,

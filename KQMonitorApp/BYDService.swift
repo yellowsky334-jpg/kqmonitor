@@ -19,8 +19,9 @@ class BYDService {
 
     private let baseURL = "https://moa.byd.com.cn:9011/moaas/services/sbiz/"
     private let authentication = "basic 2D418206FAC066056D888E78B0083561"
-    private let keyString = "pfKAzja2rAoq6mHo"     // 16 bytes AES-128
-    private let ivString = "D0OFgTkPjsVMOHJ5"      // 16 bytes IV
+    // 静态常量：实例方法（加解密）和类方法 selftest() 都要用。
+    private static let keyString = "pfKAzja2rAoq6mHo"   // 16 bytes AES-128
+    private static let ivString = "D0OFgTkPjsVMOHJ5"    // 16 bytes IV
     private let appVersion = "6.3.1"
     private let osType = "iOS"
 
