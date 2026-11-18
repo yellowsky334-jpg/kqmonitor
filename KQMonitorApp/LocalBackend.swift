@@ -69,7 +69,7 @@ class LocalBackend {
         }
 
         store.saveConfig(cfg)
-        return getConfig()
+        return try await getConfig()
     }
 
     // MARK: - 打卡查询
@@ -136,9 +136,9 @@ class LocalBackend {
                                                   critical: cfg.reminder.methods.contains("forced") || cfg.reminder.methods.contains("flash"))
             // 可选外部通道（填了才发，不填不影响本地通知必达）
             Task.detached { [self] in
-                if !store.barkKey.isEmpty { await BarkSender.send(key: store.barkKey, server: cfg.bark.server, sound: cfg.bark.sound, title: title, body: body) }
+                if !store.barkKey.isEmpty { _ = await BarkSender.send(key: store.barkKey, server: cfg.bark.server, sound: cfg.bark.sound, title: title, body: body) }
                 if cfg.bot.enabled && !store.botWebhook.isEmpty {
-                    await BotSender.send(platform: cfg.bot.platform, webhook: store.botWebhook,
+                    _ = await BotSender.send(platform: cfg.bot.platform, webhook: store.botWebhook,
                                          secret: store.botSecret, name: cfg.bot.name,
                                          crazy: cfg.bot.crazy, title: title, body: body)
                 }
