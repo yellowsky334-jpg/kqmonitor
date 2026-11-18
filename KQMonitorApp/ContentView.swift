@@ -30,8 +30,10 @@ struct ContentView: View {
 }
 
 func showToast(_ app: AppState, _ msg: String) {
-    app.toast = msg
-    Task {
+    // AppState 是 @MainActor；用 @MainActor Task 包住全部访问，
+    // 这样本函数从任何（隔离或非隔离）上下文调用都安全。
+    Task { @MainActor in
+        app.toast = msg
         try? await Task.sleep(nanoseconds: 2_000_000_000)
         if app.toast == msg { app.toast = nil }
     }
