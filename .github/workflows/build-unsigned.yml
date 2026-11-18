@@ -4,18 +4,19 @@ name: 编译未签名 IPA（零成本，供自签安装）
 # 不需要 Apple 开发者账号、不需要付费证书、不需要任何 Secret。
 # 编译出的 IPA 下载到电脑后，用 Sideloadly / AltStore（免费 Apple ID）签名装到自己的 iPhone。
 #
-# 重要边界（Apple 硬性规定，任何工具都绕不过）：
-#   - 免费 Apple ID 签的包只能装在你自己的设备（个人团队最多 3 台），7 天有效；
-#   - 这种包【不能】上 TestFlight / App Store，也不能给别人扫码装；
-#   - 要长期免续签或公开分发，才需要付费开发者账号（¥688/年）。
+# 触发方式：
+#   ① 手动：网页点 Run workflow
+#   ② 自动：push 仓库根的 .build-trigger 文件（助手可远程触发，无需网页操作）
 #
-# 触发：手动点 Run workflow。
-# 目录自适应：无论你把 kq_ios 整个文件夹传上 GitHub，还是只传里面的内容，都能编译。
-# 失败自诊断：归档失败时把完整 xcodebuild 日志写回仓库的 build-error.log，
-#             这样无需进网页也能通过 git 读到全部报错。
+# 结果回写：成功写 BUILD_STATUS.md，失败写 BUILD_ERROR.md（含完整 xcodebuild 日志），
+#           这样无需 Actions API 权限，直接用 git 就能读到编译结果。
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.build-trigger'
 
 env:
   SCHEME: KQMonitor
@@ -23,7 +24,7 @@ env:
   MARKETING_VERSION: "1.0.0"
 
 permissions:
-  contents: write   # 失败时把 build-error.log 提交回仓库
+  contents: write
 
 jobs:
   build-unsigned:
@@ -33,7 +34,6 @@ jobs:
         uses: actions/checkout@v4
 
       # 自动找到 project.yml 所在目录，写到 PROJ 环境变量，后面统一用它。
-      # 兼容两种上传方式：① 仓库根就是 kq_ios 的内容 ② 仓库根里有个 kq_ios/ 子目录。
       - name: 定位工程目录
         run: |
           set -e
@@ -56,10 +56,9 @@ jobs:
           set -e
           cd "$PROJ"
           export BUILD_NUMBER="${{ github.run_number }}"
-          export TEAM_ID=""          # 清空付费团队，走无签名
-          export PROFILE_NAME=""     # 清空描述文件
+          export TEAM_ID=""
+          export PROFILE_NAME=""
           xcodegen generate --spec project.yml
-          # 兜底：直接改生成的工程，彻底禁用签名（不依赖 project.yml 写法）
           python3 - <<'PY'
           import re
           p = "KQMonitor.xcodeproj/project.pbxproj"
@@ -68,8 +67,6 @@ jobs:
           s = s.replace('CODE_SIGN_IDENTITY = "iPhone Developer";', 'CODE_SIGN_IDENTITY = "";')
           s = re.sub(r'PROVISIONING_PROFILE_SPECIFIER = [^;]*;', 'PROVISIONING_PROFILE_SPECIFIER = "";', s)
           s = re.sub(r'DEVELOPMENT_TEAM = [^;]*;', 'DEVELOPMENT_TEAM = "";', s)
-          # 强制关闭 Swift 严格并发检查：源码是 Swift 5.9 老并发模型，
-          # Xcode 16 默认按 Swift 6 严格检查会把 MainActor/Sendable 当 error。
           if 'SWIFT_STRICT_CONCURRENCY' not in s:
               s = s.replace('CODE_SIGN_STYLE = Manual;', 'CODE_SIGN_STYLE = Manual;\n\t\t\t\tSWIFT_STRICT_CONCURRENCY = minimal;')
           open(p, "w", encoding="utf-8").write(s)
@@ -96,31 +93,38 @@ jobs:
             > build-archive.log 2>&1
           RC=$?
           echo "ARCHIVE_RC=$RC" >> "$GITHUB_ENV"
-          # 把完整日志拷到仓库根，供失败步骤提交
           cp "$PROJ/build-archive.log" "$GITHUB_WORKSPACE/build-error.log"
           echo "===== xcodebuild 输出尾部 ====="
           tail -40 "$PROJ/build-archive.log"
           exit $RC
 
-      - name: 失败时把完整日志写回仓库（便于离线读取）
-        if: failure() && steps.archive.outcome == 'failure'
+      # 任何步骤失败都会执行；失败发生在归档之前时 build-error.log 可能不存在。
+      - name: 失败时把完整日志写回仓库
+        if: failure()
         run: |
           cd "$GITHUB_WORKSPACE"
           {
             echo "# 编译失败日志"
             echo ""
             echo "运行编号：${{ github.run_number }}"
-            echo "提交：$GITHUB_SHA"
+            echo "触发提交：$GITHUB_SHA"
             echo "时间：$(date -u +'%Y-%m-%d %H:%M:%S UTC')"
             echo ""
-            echo '```text'
-            cat build-error.log
-            echo '```'
+            if [ -f build-error.log ]; then
+              echo '```text'
+              cat build-error.log
+              echo '```'
+            else
+              echo "失败发生在归档步骤之前，未生成 xcodebuild 日志。"
+            fi
           } > BUILD_ERROR.md
+          rm -f BUILD_STATUS.md
           git config user.name "CI Bot"
           git config user.email "ci-bot@users.noreply.github.com"
           git add -f BUILD_ERROR.md
-          git commit -m "chore: 记录编译失败日志（run ${{ github.run_number }}）" || echo "无改动可提交"
+          git add -u BUILD_STATUS.md 2>/dev/null || true
+          git commit -m "chore: 记录编译失败日志 run ${{ github.run_number }} [skip ci]" || echo "无改动可提交"
+          git pull --rebase origin "${{ github.ref_name }}" || true
           git push origin HEAD:${{ github.ref_name }} || echo "日志回写失败（不影响主流程）"
 
       - name: 打包成 IPA（未签名）
@@ -141,8 +145,6 @@ jobs:
           echo "IPA_PATH=$IPA_PATH" >> "$GITHUB_ENV"
           echo "### ✅ 未签名 IPA 已生成" >> $GITHUB_STEP_SUMMARY
           echo "在下方 Artifacts 下载 \`KQMonitor-unsigned\`，解压得到 IPA。" >> $GITHUB_STEP_SUMMARY
-          echo "用 Sideloadly / AltStore 导入你的免费 Apple ID 签名安装。" >> $GITHUB_STEP_SUMMARY
-          echo "7 天到期后重新签名即可（数据保留）。全程 0 元。" >> $GITHUB_STEP_SUMMARY
 
       - name: 归档构建产物
         if: success()
@@ -151,3 +153,29 @@ jobs:
           name: KQMonitor-unsigned
           path: ${{ env.IPA_PATH }}
           retention-days: 30
+
+      # 成功也写回仓库，便于离线确认，不必打开网页。
+      - name: 成功时把结果写回仓库
+        if: success()
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          {
+            echo "# 编译成功"
+            echo ""
+            echo "运行编号：${{ github.run_number }}"
+            echo "触发提交：$GITHUB_SHA"
+            echo "时间：$(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+            echo ""
+            echo "IPA 已作为 Artifact \`KQMonitor-unsigned\` 上传，有效期 30 天。"
+            echo "下载 zip 解压得到 KQMonitor-unsigned.ipa。"
+            echo "在 Windows 用 Sideloadly + 免费 Apple ID 签名安装到 iPhone。"
+            echo "7 天到期后重新签名即可，数据保留。"
+          } > BUILD_STATUS.md
+          rm -f BUILD_ERROR.md
+          git config user.name "CI Bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add -f BUILD_STATUS.md
+          git add -u BUILD_ERROR.md 2>/dev/null || true
+          git commit -m "chore: 记录编译成功 run ${{ github.run_number }} [skip ci]" || echo "无改动可提交"
+          git pull --rebase origin "${{ github.ref_name }}" || true
+          git push origin HEAD:${{ github.ref_name }} || echo "状态回写失败"
