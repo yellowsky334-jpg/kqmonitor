@@ -172,8 +172,11 @@ class NotificationScheduler {
         content.title = title
         content.body = body
         content.categoryIdentifier = categoryId
-        content.sound = (critical && UIDevice.current.systemVersion.compare("12.0", options: .numeric) != .orderedAscending)
-            ? UNNotificationSound.defaultCritical : .default
+        if #available(iOS 12.0, *) {
+            content.sound = critical ? UNNotificationSound.defaultCritical : .default
+        } else {
+            content.sound = .default
+        }
         // 1 秒后触发，确保 content 已就绪
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
         let req = UNNotificationRequest(identifier: "\(prefix)now-\(UUID().uuidString)", content: content, trigger: trigger)

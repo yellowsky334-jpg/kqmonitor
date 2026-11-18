@@ -135,7 +135,7 @@ class LocalBackend {
             NotificationScheduler.shared.fireNow(title: title, body: body,
                                                   critical: cfg.reminder.methods.contains("forced") || cfg.reminder.methods.contains("flash"))
             // 可选外部通道（填了才发，不填不影响本地通知必达）
-            Task.detached {
+            Task.detached { [self] in
                 if !store.barkKey.isEmpty { await BarkSender.send(key: store.barkKey, server: cfg.bark.server, sound: cfg.bark.sound, title: title, body: body) }
                 if cfg.bot.enabled && !store.botWebhook.isEmpty {
                     await BotSender.send(platform: cfg.bot.platform, webhook: store.botWebhook,
