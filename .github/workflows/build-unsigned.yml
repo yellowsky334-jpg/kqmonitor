@@ -170,12 +170,18 @@ jobs:
             echo "下载 zip 解压得到 KQMonitor-unsigned.ipa。"
             echo "在 Windows 用 Sideloadly + 免费 Apple ID 签名安装到 iPhone。"
             echo "7 天到期后重新签名即可，数据保留。"
+            echo "IPA 已同步到仓库根目录 KQMonitor-unsigned.ipa，可直接下载，无需打开 Actions 页面。"
           } > BUILD_STATUS.md
           rm -f BUILD_ERROR.md
+          # 把 IPA 也提交回仓库，便于用 git 直接取回，不必有 Actions API 权限。
+          if [ -n "$IPA_PATH" ] && [ -f "$IPA_PATH" ]; then
+            cp "$IPA_PATH" "$GITHUB_WORKSPACE/KQMonitor-unsigned.ipa"
+            ls -lh "$GITHUB_WORKSPACE/KQMonitor-unsigned.ipa"
+          fi
           git config user.name "CI Bot"
           git config user.email "ci-bot@users.noreply.github.com"
-          git add -f BUILD_STATUS.md
+          git add -f BUILD_STATUS.md KQMonitor-unsigned.ipa
           git add -u BUILD_ERROR.md 2>/dev/null || true
-          git commit -m "chore: 记录编译成功 run ${{ github.run_number }} [skip ci]" || echo "无改动可提交"
+          git commit -m "chore: 交付编译成功的状态与 IPA run ${{ github.run_number }} [skip ci]" || echo "无改动可提交"
           git pull --rebase origin "${{ github.ref_name }}" || true
           git push origin HEAD:${{ github.ref_name }} || echo "状态回写失败"
