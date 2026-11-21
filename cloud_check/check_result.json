@@ -1,20 +1,8 @@
 {
-  "date": "2026-11-20",
-  "run_at": "2026-11-20 19:23:37",
+  "date": "2026-11-21",
+  "run_at": "2026-11-21 09:46:04",
   "dry_run": false,
-  "results": [
-    {
-      "slot": "evening",
-      "shift": "下班打卡",
-      "punched": true,
-      "note": "窗口 17:30~18:00 已打卡 [{'time': '17:40', 'location': '工业园打卡'}]",
-      "hits": [
-        {
-          "time": "17:40",
-          "location": "工业园打卡"
-        }
-      ]
-    }
-  ],
-  "skipped": false
+  "results": [],
+  "skipped": true,
+  "skip_reason": "非工作日（周末/法定节假日，且非调休补班）"
 }
