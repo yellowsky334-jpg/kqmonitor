@@ -1,4 +1,20 @@
 {
-  "error": "<urlopen error [Errno -3] Temporary failure in name resolution>",
-  "run_at": "2026-11-24 10:20:23"
+  "date": "2026-11-24",
+  "run_at": "2026-11-24 13:16:31",
+  "dry_run": false,
+  "results": [
+    {
+      "slot": "noon",
+      "shift": "午间打卡",
+      "punched": true,
+      "note": "窗口 12:00~13:00 已打卡 [{'time': '12:04', 'location': '工业园打卡'}]",
+      "hits": [
+        {
+          "time": "12:04",
+          "location": "工业园打卡"
+        }
+      ]
+    }
+  ],
+  "skipped": false
 }
