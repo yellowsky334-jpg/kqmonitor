@@ -1,38 +1,89 @@
 # 云端定时检测日志
 
-运行编号：32
-触发方式：schedule / 35 0 * * *
+运行编号：33
+触发方式：schedule / 5 1 * * *
 检查班次：morning
-运行时刻（UTC）：2026-11-24 01:49:55
-退出码：0
+运行时刻（UTC）：2026-11-24 02:20:23
+退出码：1
 
 ```text
-[KQ-CHECK] 登录成功，今日打卡记录数: 0 记录: []
-[KQ-CHECK] 上班打卡 未打卡，推送结果: {'ok': True, 'detail': '{"code":200,"message":"success","timestamp":1795484995}'} {'ok': False, 'detail': 'no webhook'}
-[KQ-CHECK] 完成: {"date": "2026-11-24", "run_at": "2026-11-24 09:49:47", "dry_run": false, "results": [{"slot": "morning", "shift": "上班打卡", "punched": false, "note": "窗口 07:30~08:30 未打卡，已推送提醒", "bark": {"ok": true, "detail": "{\"code\":200,\"message\":\"success\",\"timestamp\":1795484995}"}, "webhook": {"ok": false, "detail": "no webhook"}}], "skipped": false}
+[KQ-CHECK] 异常: Traceback (most recent call last):
+  File "/usr/lib/python3.14/urllib/request.py", line 1321, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1367, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1413, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1362, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1122, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/lib/python3.14/http/client.py", line 1066, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/client.py", line 1501, in connect
+    super().connect()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/client.py", line 1032, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socket.py", line 846, in create_connection
+    for res in getaddrinfo(host, port, 0, SOCK_STREAM):
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socket.py", line 983, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno -3] Temporary failure in name resolution
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/work/kqmonitor/kqmonitor/cloud_check/run_check.py", line 210, in main
+    run(slots, args.date or os.environ.get("CHECK_DATE"), dry, force)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/kqmonitor/kqmonitor/cloud_check/run_check.py", line 122, in run
+    token, login_data = engine.bLogin(key, iv)
+                        ~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/runner/work/kqmonitor/kqmonitor/cloud_check/index.py", line 281, in bLogin
+    data = do_post("app/login", body, "", key, iv)
+  File "/home/runner/work/kqmonitor/kqmonitor/cloud_check/index.py", line 256, in do_post
+    raw = http_post(BASE_URL + path, payload.encode("utf-8"), headers)
+  File "/home/runner/work/kqmonitor/kqmonitor/cloud_check/index.py", line 241, in http_post
+    with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+  File "/usr/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.14/urllib/request.py", line 1369, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        context=self._context)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/request.py", line 1324, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
+
 ```
 
 ## 结构化结果
 ```json
 {
-  "date": "2026-11-24",
-  "run_at": "2026-11-24 09:49:47",
-  "dry_run": false,
-  "results": [
-    {
-      "slot": "morning",
-      "shift": "上班打卡",
-      "punched": false,
-      "note": "窗口 07:30~08:30 未打卡，已推送提醒",
-      "bark": {
-        "ok": true,
-        "detail": "{\"code\":200,\"message\":\"success\",\"timestamp\":1795484995}"
-      },
-      "webhook": {
-        "ok": false,
-        "detail": "no webhook"
-      }
-    }
-  ],
-  "skipped": false
+  "error": "<urlopen error [Errno -3] Temporary failure in name resolution>",
+  "run_at": "2026-11-24 10:20:23"
 }```
