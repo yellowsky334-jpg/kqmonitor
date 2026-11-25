@@ -2,5 +2,15 @@
   "morning": {
     "status": "notified",
     "notified_at": "2026-11-25 10:23:06"
+  },
+  "noon": {
+    "status": "punched",
+    "hits": [
+      {
+        "time": "12:03",
+        "location": "工业园打卡"
+      }
+    ],
+    "checked_at": "2026-11-25 13:19:08"
   }
 }
