@@ -18,5 +18,15 @@
       }
     ],
     "checked_at": "2026-11-27 13:41:42"
+  },
+  "evening": {
+    "status": "punched",
+    "hits": [
+      {
+        "time": "17:36",
+        "location": "工业园打卡"
+      }
+    ],
+    "checked_at": "2026-11-27 18:40:26"
   }
 }
