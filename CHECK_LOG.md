@@ -1,22 +1,22 @@
 # 云端定时检测日志
 
-运行编号：52
-触发方式：schedule / 15 4 * * *
+运行编号：53
+触发方式：schedule / 45 4 * * *
 检查班次：noon
-运行时刻（UTC）：2026-11-27 05:20:04
+运行时刻（UTC）：2026-11-27 05:41:46
 退出码：0
 
 ```text
 [KQ-CHECK] 登录成功，今日打卡记录数: 2 记录: [('08:00', '工业园打卡'), ('12:01', '工业园打卡')]
 [KQ-CHECK] 午间打卡 已打卡 [{'time': '12:01', 'location': '工业园打卡'}]
-[KQ-CHECK] 完成: {"date": "2026-11-27", "run_at": "2026-11-27 13:19:58", "dry_run": false, "results": [{"slot": "noon", "shift": "午间打卡", "punched": true, "note": "窗口 12:00~13:00 已打卡 [{'time': '12:01', 'location': '工业园打卡'}]", "hits": [{"time": "12:01", "location": "工业园打卡"}]}], "skipped": false}
+[KQ-CHECK] 完成: {"date": "2026-11-27", "run_at": "2026-11-27 13:41:42", "dry_run": false, "results": [{"slot": "noon", "shift": "午间打卡", "punched": true, "note": "窗口 12:00~13:00 已打卡 [{'time': '12:01', 'location': '工业园打卡'}]", "hits": [{"time": "12:01", "location": "工业园打卡"}]}], "skipped": false}
 ```
 
 ## 结构化结果
 ```json
 {
   "date": "2026-11-27",
-  "run_at": "2026-11-27 13:19:58",
+  "run_at": "2026-11-27 13:41:42",
   "dry_run": false,
   "results": [
     {
