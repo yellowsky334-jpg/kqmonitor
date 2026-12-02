@@ -1,32 +1,32 @@
 # 云端定时检测日志
 
-运行编号：81
-触发方式：schedule / 5 1 * * *
-检查班次：morning
-运行时刻（UTC）：2026-12-02 03:23:58
+运行编号：82
+触发方式：schedule / 15 4 * * *
+检查班次：noon
+运行时刻（UTC）：2026-12-02 06:13:46
 退出码：0
 
 ```text
-[KQ-CHECK] 登录成功，今日打卡记录数: 1 记录: [('08:19', '工业园打卡')]
-[KQ-CHECK] 上班打卡 已打卡 [{'time': '08:19', 'location': '工业园打卡'}]
-[KQ-CHECK] 完成: {"date": "2026-12-02", "run_at": "2026-12-02 11:23:53", "dry_run": false, "results": [{"slot": "morning", "shift": "上班打卡", "punched": true, "note": "窗口 07:30~08:30 已打卡 [{'time': '08:19', 'location': '工业园打卡'}]", "hits": [{"time": "08:19", "location": "工业园打卡"}]}], "skipped": false}
+[KQ-CHECK] 登录成功，今日打卡记录数: 2 记录: [('08:19', '工业园打卡'), ('12:01', '工业园打卡')]
+[KQ-CHECK] 午间打卡 已打卡 [{'time': '12:01', 'location': '工业园打卡'}]
+[KQ-CHECK] 完成: {"date": "2026-12-02", "run_at": "2026-12-02 14:13:40", "dry_run": false, "results": [{"slot": "noon", "shift": "午间打卡", "punched": true, "note": "窗口 12:00~13:00 已打卡 [{'time': '12:01', 'location': '工业园打卡'}]", "hits": [{"time": "12:01", "location": "工业园打卡"}]}], "skipped": false}
 ```
 
 ## 结构化结果
 ```json
 {
   "date": "2026-12-02",
-  "run_at": "2026-12-02 11:23:53",
+  "run_at": "2026-12-02 14:13:40",
   "dry_run": false,
   "results": [
     {
-      "slot": "morning",
-      "shift": "上班打卡",
+      "slot": "noon",
+      "shift": "午间打卡",
       "punched": true,
-      "note": "窗口 07:30~08:30 已打卡 [{'time': '08:19', 'location': '工业园打卡'}]",
+      "note": "窗口 12:00~13:00 已打卡 [{'time': '12:01', 'location': '工业园打卡'}]",
       "hits": [
         {
-          "time": "08:19",
+          "time": "12:01",
           "location": "工业园打卡"
         }
       ]
