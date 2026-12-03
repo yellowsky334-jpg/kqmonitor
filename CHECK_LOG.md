@@ -1,22 +1,22 @@
 # 云端定时检测日志
 
-运行编号：86
-触发方式：schedule / 35 0 * * *
+运行编号：87
+触发方式：schedule / 5 1 * * *
 检查班次：morning
-运行时刻（UTC）：2026-12-03 03:05:39
+运行时刻（UTC）：2026-12-03 03:40:11
 退出码：0
 
 ```text
 [KQ-CHECK] 登录成功，今日打卡记录数: 1 记录: [('10:04', '工业园打卡')]
-[KQ-CHECK] 上班打卡 未打卡，推送结果: {'ok': True, 'detail': '{"code":200,"message":"success","timestamp":1796267139}'} {'ok': False, 'detail': 'no webhook'}
-[KQ-CHECK] 完成: {"date": "2026-12-03", "run_at": "2026-12-03 11:05:35", "dry_run": false, "results": [{"slot": "morning", "shift": "上班打卡", "punched": false, "note": "窗口 07:30~08:30 未打卡，已推送提醒", "bark": {"ok": true, "detail": "{\"code\":200,\"message\":\"success\",\"timestamp\":1796267139}"}, "webhook": {"ok": false, "detail": "no webhook"}}], "skipped": false}
+[KQ-CHECK] 上班打卡 未打卡，推送结果: {'ok': True, 'detail': '{"code":200,"message":"success","timestamp":1796269211}'} {'ok': False, 'detail': 'no webhook'}
+[KQ-CHECK] 完成: {"date": "2026-12-03", "run_at": "2026-12-03 11:40:06", "dry_run": false, "results": [{"slot": "morning", "shift": "上班打卡", "punched": false, "note": "窗口 07:30~08:30 未打卡，已推送提醒", "bark": {"ok": true, "detail": "{\"code\":200,\"message\":\"success\",\"timestamp\":1796269211}"}, "webhook": {"ok": false, "detail": "no webhook"}}], "skipped": false}
 ```
 
 ## 结构化结果
 ```json
 {
   "date": "2026-12-03",
-  "run_at": "2026-12-03 11:05:35",
+  "run_at": "2026-12-03 11:40:06",
   "dry_run": false,
   "results": [
     {
@@ -26,7 +26,7 @@
       "note": "窗口 07:30~08:30 未打卡，已推送提醒",
       "bark": {
         "ok": true,
-        "detail": "{\"code\":200,\"message\":\"success\",\"timestamp\":1796267139}"
+        "detail": "{\"code\":200,\"message\":\"success\",\"timestamp\":1796269211}"
       },
       "webhook": {
         "ok": false,
