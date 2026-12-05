@@ -1,22 +1,8 @@
 {
-  "date": "2026-12-04",
-  "run_at": "2026-12-04 19:24:30",
+  "date": "2026-12-05",
+  "run_at": "2026-12-05 09:59:06",
   "dry_run": false,
-  "results": [
-    {
-      "slot": "evening",
-      "shift": "下班打卡",
-      "punched": false,
-      "note": "窗口 17:30~18:00 未打卡，已推送提醒",
-      "bark": {
-        "ok": true,
-        "detail": "{\"code\":200,\"message\":\"success\",\"timestamp\":1796383478}"
-      },
-      "webhook": {
-        "ok": false,
-        "detail": "no webhook"
-      }
-    }
-  ],
-  "skipped": false
+  "results": [],
+  "skipped": true,
+  "skip_reason": "非工作日（周末/法定节假日，且非调休补班）"
 }
