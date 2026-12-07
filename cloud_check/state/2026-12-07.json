@@ -6,5 +6,9 @@
   "noon": {
     "status": "notified",
     "notified_at": "2026-12-07 13:53:10"
+  },
+  "evening": {
+    "status": "notified",
+    "notified_at": "2026-12-07 18:56:47"
   }
 }
