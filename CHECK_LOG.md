@@ -1,22 +1,38 @@
 # 云端定时检测日志
 
-运行编号：109
-触发方式：schedule / 25 10 * * *
-检查班次：evening
-运行时刻（UTC）：2026-12-06 11:16:45
+运行编号：110
+触发方式：schedule / 35 0 * * *
+检查班次：morning
+运行时刻（UTC）：2026-12-07 01:54:02
 退出码：0
 
 ```text
-[KQ-CHECK] 非工作日，跳过: 2026-12-06
+[KQ-CHECK] 登录成功，今日打卡记录数: 0 记录: []
+[KQ-CHECK] 上班打卡 未打卡，推送结果: {'ok': True, 'detail': '{"code":200,"message":"success","timestamp":1796608442}'} {'ok': False, 'detail': 'no webhook'}
+[KQ-CHECK] 完成: {"date": "2026-12-07", "run_at": "2026-12-07 09:53:57", "dry_run": false, "results": [{"slot": "morning", "shift": "上班打卡", "punched": false, "note": "窗口 07:30~08:30 未打卡，已推送提醒", "bark": {"ok": true, "detail": "{\"code\":200,\"message\":\"success\",\"timestamp\":1796608442}"}, "webhook": {"ok": false, "detail": "no webhook"}}], "skipped": false}
 ```
 
 ## 结构化结果
 ```json
 {
-  "date": "2026-12-06",
-  "run_at": "2026-12-06 19:16:45",
+  "date": "2026-12-07",
+  "run_at": "2026-12-07 09:53:57",
   "dry_run": false,
-  "results": [],
-  "skipped": true,
-  "skip_reason": "非工作日（周末/法定节假日，且非调休补班）"
+  "results": [
+    {
+      "slot": "morning",
+      "shift": "上班打卡",
+      "punched": false,
+      "note": "窗口 07:30~08:30 未打卡，已推送提醒",
+      "bark": {
+        "ok": true,
+        "detail": "{\"code\":200,\"message\":\"success\",\"timestamp\":1796608442}"
+      },
+      "webhook": {
+        "ok": false,
+        "detail": "no webhook"
+      }
+    }
+  ],
+  "skipped": false
 }```
