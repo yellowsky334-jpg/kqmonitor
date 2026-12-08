@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-07",
-  "run_at": "2026-12-07 19:30:00",
+  "date": "2026-12-08",
+  "run_at": "2026-12-08 09:53:10",
   "dry_run": false,
   "results": [
     {
-      "slot": "evening",
-      "shift": "下班打卡",
+      "slot": "morning",
+      "shift": "上班打卡",
       "punched": false,
-      "note": "窗口 17:30~18:00 未打卡，已推送提醒",
+      "note": "窗口 07:30~08:30 未打卡，已推送提醒",
       "bark": {
         "ok": true,
-        "detail": "{\"code\":200,\"message\":\"success\",\"timestamp\":1796643003}"
+        "detail": "{\"code\":200,\"message\":\"success\",\"timestamp\":1796694794}"
       },
       "webhook": {
         "ok": false,
