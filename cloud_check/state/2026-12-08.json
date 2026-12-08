@@ -2,5 +2,9 @@
   "morning": {
     "status": "notified",
     "notified_at": "2026-12-08 10:25:55"
+  },
+  "noon": {
+    "status": "notified",
+    "notified_at": "2026-12-08 13:16:33"
   }
 }
