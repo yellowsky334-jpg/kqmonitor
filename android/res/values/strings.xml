@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">毛概打卡助手</string>
+    <string name="accessibility_label">毛概打卡助手-读屏服务</string>
+    <string name="accessibility_desc">读取BYD打卡App首页的今日考勤时间，用于判断是否漏打卡。仅读取屏幕文字，不修改任何数据。</string>
+</resources>
