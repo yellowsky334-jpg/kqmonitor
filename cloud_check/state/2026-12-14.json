@@ -1,0 +1,12 @@
+{
+  "morning": {
+    "status": "punched",
+    "hits": [
+      {
+        "time": "08:19",
+        "location": "工业园打卡"
+      }
+    ],
+    "checked_at": "2026-12-14 10:23:20"
+  }
+}
