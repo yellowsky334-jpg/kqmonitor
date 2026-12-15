@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-14",
-  "run_at": "2026-12-14 20:12:58",
+  "date": "2026-12-15",
+  "run_at": "2026-12-15 10:13:25",
   "dry_run": false,
   "results": [
     {
-      "slot": "evening",
-      "shift": "下班打卡",
+      "slot": "morning",
+      "shift": "上班打卡",
       "punched": true,
-      "note": "窗口 17:30~18:00 已打卡 [{'time': '17:55', 'location': '工业园打卡'}]",
+      "note": "窗口 07:30~08:30 已打卡 [{'time': '08:15', 'location': '工业园打卡'}]",
       "hits": [
         {
-          "time": "17:55",
+          "time": "08:15",
           "location": "工业园打卡"
         }
       ]
