@@ -12,5 +12,9 @@
       }
     ],
     "checked_at": "2026-12-17 13:25:10"
+  },
+  "evening": {
+    "status": "notified",
+    "notified_at": "2026-12-17 18:28:00"
   }
 }
