@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "run_at": "2026-12-18 09:33:09",
+  "run_at": "2026-12-18 09:55:28",
   "dry_run": false,
   "results": [
     {
@@ -10,7 +10,7 @@
       "note": "窗口 07:30~08:30 未打卡，已推送提醒",
       "bark": {
         "ok": true,
-        "detail": "{\"code\":200,\"message\":\"success\",\"timestamp\":1797557595}"
+        "detail": "{\"code\":200,\"message\":\"success\",\"timestamp\":1797558933}"
       },
       "webhook": {
         "ok": false,
