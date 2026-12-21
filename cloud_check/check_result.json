@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-20",
-  "run_at": "2026-12-20 23:44:33",
+  "date": "2026-12-21",
+  "run_at": "2026-12-21 14:05:14",
   "dry_run": false,
   "results": [],
-  "skipped": true,
-  "skip_reason": "非工作日（周末/法定节假日，且非调休补班）"
+  "skipped": false,
+  "error": "登录失败: {'code': '1', 'msg': '登录失败，原因：账号或密码错误，可尝试点找回密码重置', 'detailCode': '0'}"
 }
